@@ -9,3 +9,6 @@ Open NBTHealthCheck.xcodeproj in Xcode on a Mac. Choose your signing team under 
 - Snapshot labels as of 22 Dec 2026; release status and metadata do not establish firmware compatibility.
 - Release selection is informational only. A matching SHA-256 establishes equality with the entered reference, not trust.
 - Expanded manual checks include CarPlay, 6WB, HUD, rear camera, audio, and calls.
+
+## 0.3
+Persistent per-repository release metadata cache, exact release selection for comparison, manual before/after classifications and summary totals. Includes standalone Swift assertions covering all nine manual status pairs and malformed input. No vehicle changes, package installation, or access automation.

@@ -1,4 +1,6 @@
 import SwiftUI
+import Foundation
+import Combine
 import Network
 import CryptoKit
 import UniformTypeIdentifiers
@@ -40,14 +42,27 @@ struct Dashboard: View {
     @AppStorage("baseline") private var baseline = ""
     @AppStorage("current") private var current = ""
     @AppStorage("notes") private var notes = ""
+    @AppStorage("candidateBranch") private var candidateBranch = "JayJay3071/nbt-android-auto"
+    @AppStorage("candidateTag") private var candidateTag = ""
     private let checks = ["ConnectedDrive", "BMW Online", "My BMW: данные", "Дистанционное управление", "Автоматическое время", "Файрвол (по доверенной диагностике)", "Режим сна", "CarPlay", "Навигация 6WB", "HUD", "Камера заднего вида", "Звук", "Звонки"]
     private let values = ["Не проверено", "Работает", "Не работает"]
     private var report: String {
-        let header = "NBT Health Check\nПрошивка: \(firmware)\nСеть iPhone: \(link.status)\n"
+        let header = "NBT Health Check\nПрошивка: \(firmware)\nСеть iPhone: \(link.status)\nВыбранный релиз для сравнения: \(candidateBranch) \(candidateTag)\nСведения введены вручную.\n"
         let lines = checks.map { name in
-            "\(name): до — \(read(baseline, name)); после — \(read(current, name))"
+            "\(name): до — \(read(baseline, name)); после — \(read(current, name)); \(change(name).rawValue)"
         }
         return header + lines.joined(separator: "\n") + "\nЗаметки: \(notes)"
+    }
+    private func change(_ key: String) -> AuditChange {
+        AuditChange.compare(before: read(baseline, key), after: read(current, key))
+    }
+    private func changeColor(_ change: AuditChange) -> Color {
+        switch change {
+        case .regression, .stillFailing: return .red
+        case .improvement: return .green
+        case .unknown: return .secondary
+        case .unchanged: return .secondary
+        }
     }
     func read(_ raw: String, _ key: String) -> String {
         guard let data = raw.data(using: .utf8), let dict = try? JSONDecoder().decode([String:String].self, from: data) else { return values[0] }
@@ -72,13 +87,29 @@ struct Dashboard: View {
                 Section {
                     let checked = checks.filter { read(current, $0) != values[0] }.count
                     ProgressView(value: Double(checked), total: Double(checks.count))
-                    Text("После: проверено \(checked) из \(checks.count)")
+                    Text("После: отмечено \(checked) из \(checks.count)")
+                        .font(.caption).foregroundStyle(.secondary)
+                    let summary = AuditSummary(changes: checks.map(change))
+                    LabeledContent("Ухудшения", value: String(summary.regressions))
+                    LabeledContent("Улучшения", value: String(summary.improvements))
+                    LabeledContent("Не устранено", value: String(summary.stillFailing))
+                    LabeledContent("Не хватает данных", value: String(summary.unknown))
+                    if summary.regressions > 0 || summary.stillFailing > 0 {
+                        Label("Есть отмеченные проблемы", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
+                    Text("Отсутствие отмеченных проблем не означает, что NBT проверен автоматически.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
                     ForEach(checks, id: \.self) { check in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(check).font(.headline)
+                            HStack {
+                                Text(check).font(.headline)
+                                Spacer()
+                                Text(change(check).rawValue)
+                                    .font(.caption).foregroundStyle(changeColor(change(check)))
+                            }
                             Picker("До", selection: Binding(get: {read(baseline, check)}, set: {update($baseline, check, $0)})) {
                                 ForEach(values, id: \.self) { Text($0).tag($0) }
                             }
@@ -132,7 +163,24 @@ final class CatalogModel: ObservableObject {
     @Published var entries: [String: [ReleaseInfo]] = [:]
     @Published var errors: [String: String] = [:]
     @Published var loading = false
-    @Published var lastUpdated: Date?
+    @Published private(set) var updatedAt: [String: Date] = [:]
+    private let cacheKey = "releaseMetadataCacheV1"
+    private struct Cache: Codable {
+        let entries: [String: [ReleaseInfo]]
+        let updatedAt: [String: Date]
+    }
+    init() {
+        if let data = UserDefaults.standard.data(forKey: cacheKey),
+           let cache = try? JSONDecoder().decode(Cache.self, from: data) {
+            entries = cache.entries
+            updatedAt = cache.updatedAt
+        }
+    }
+    private func saveCache() {
+        if let data = try? JSONEncoder().encode(Cache(entries: entries, updatedAt: updatedAt)) {
+            UserDefaults.standard.set(data, forKey: cacheKey)
+        }
+    }
     func refresh() async {
         guard !loading else { return }
         loading = true
@@ -151,7 +199,8 @@ final class CatalogModel: ObservableObject {
                     throw URLError(.badServerResponse)
                 }
                 entries[branch.id] = try decoder.decode([ReleaseInfo].self, from: data)
-                lastUpdated = Date()
+                updatedAt[branch.id] = Date()
+                saveCache()
             } catch {
                 errors[branch.id] = "Не удалось обновить сведения. Показаны сохранённые данные или снимок."
             }
@@ -162,14 +211,15 @@ final class CatalogModel: ObservableObject {
 struct ReleaseCatalog: View {
     @StateObject private var model = CatalogModel()
     @AppStorage("candidateBranch") private var candidate = "JayJay3071/nbt-android-auto"
+    @AppStorage("candidateTag") private var selectedTag = ""
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     Text("Каталог предназначен для сравнения релизов. Он не загружает установочные пакеты и не изменяет NBT.")
                         .font(.subheadline)
-                    if let updated = model.lastUpdated {
-                        Text("Обновление сведений: \(updated.formatted(date: .abbreviated, time: .shortened))")
+                    if !selectedTag.isEmpty {
+                        Text("Выбрано для сравнения: \(selectedTag)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -178,11 +228,19 @@ struct ReleaseCatalog: View {
                         Text(branch.detail).foregroundStyle(.secondary)
                         if let releases = model.entries[branch.id], !releases.isEmpty {
                             ForEach(releases) { release in
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(release.tagName).font(.subheadline.monospaced())
-                                    Spacer()
-                                    if release.prerelease {
-                                        Text("Preview").font(.caption).foregroundStyle(.orange)
+                                Button {
+                                    candidate = branch.id
+                                    selectedTag = release.tagName
+                                } label: {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(release.tagName).font(.subheadline.monospaced())
+                                        Spacer()
+                                        if release.prerelease {
+                                            Text("Preview").font(.caption).foregroundStyle(.orange)
+                                        }
+                                        if candidate == branch.id && selectedTag == release.tagName {
+                                            Image(systemName: "checkmark.circle.fill")
+                                        }
                                     }
                                 }
                             }
@@ -194,14 +252,19 @@ struct ReleaseCatalog: View {
                             }
                             Text("Снимок на 22.12.2026").font(.caption).foregroundStyle(.secondary)
                         }
+                        if let updated = model.updatedAt[branch.id] {
+                            Text("Сведения получены: \(updated.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                         if let error = model.errors[branch.id] {
                             Text(error).font(.caption).foregroundStyle(.secondary)
                         }
                         Button {
                             candidate = branch.id
+                            selectedTag = model.entries[branch.id]?.first?.tagName ?? branch.snapshot
                         } label: {
-                            Label(candidate == branch.id ? "Выбран для сравнения" : "Выбрать для сравнения",
-                                  systemImage: candidate == branch.id ? "checkmark.circle.fill" : "circle")
+                            Label("Выбрать текущую версию для сравнения",
+                                  systemImage: "checkmark.circle")
                         }
                     } header: {
                         Text(branch.title)
