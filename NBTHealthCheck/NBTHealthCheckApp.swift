@@ -342,7 +342,7 @@ struct IntegrityView: View {
                         Text(digest.hex).font(.footnote.monospaced()).textSelection(.enabled)
                         ShareLink(item: "\(digest.name)\nSHA-256: \(digest.hex)")
                     }
-                    Section("Сравнение с доверенной суммой") {
+                    Section {
                         TextField("64 символа SHA-256", text: $expected)
                             .autocorrectionDisabled().textInputAutocapitalization(.never)
                             .font(.footnote.monospaced())
@@ -354,6 +354,8 @@ struct IntegrityView: View {
                         } else if !expected.isEmpty {
                             Text("Нужны 64 шестнадцатеричных символа.").foregroundStyle(.secondary)
                         }
+                    } header: {
+                        Text("Сравнение с доверенной суммой")
                     } footer: {
                         Text("Совпадение контрольной суммы подтверждает только идентичность файла с доверенным эталоном, а не его безопасность или совместимость.")
                     }
