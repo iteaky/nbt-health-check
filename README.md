@@ -1,2 +1,11 @@
-# nbt-health-check
-Read-only iOS diagnostics, release metadata and local file integrity checks for BMW NBT owners.
+# NBT Health Check
+SwiftUI, iOS 17+. Local iPhone network route observation with NWPathMonitor, editable firmware label, manually recorded before/after checks, persistent notes and shareable text report.
+No SSH client, network probing, vehicle commands, binary execution or configuration modifications. The Ethernet status is not proof of connectivity to a head unit.
+Open NBTHealthCheck.xcodeproj in Xcode on a Mac. Choose your signing team under Signing & Capabilities, select your paired iPhone as the run destination, and use Run. A physical iPhone may require trust and Developer Mode. Compilation and physical-device testing are pending: a Mac with Xcode is required for verification.
+
+## 0.2
+- Three-tab navigation: manual diagnostics, release metadata catalog, local SHA-256 integrity checking.
+- GitHub metadata refreshed only on user action; no package download or vehicle write capability.
+- Snapshot labels as of 22 Dec 2026; release status and metadata do not establish firmware compatibility.
+- Release selection is informational only. A matching SHA-256 establishes equality with the entered reference, not trust.
+- Expanded manual checks include CarPlay, 6WB, HUD, rear camera, audio, and calls.
