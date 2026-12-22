@@ -12,3 +12,6 @@ Open NBTHealthCheck.xcodeproj in Xcode on a Mac. Choose your signing team under 
 
 ## 0.3
 Persistent per-repository release metadata cache, exact release selection for comparison, manual before/after classifications and summary totals. Includes standalone Swift assertions covering all nine manual status pairs and malformed input. No vehicle changes, package installation, or access automation.
+
+## 0.4 — Local virtual lab
+A fully offline fictional state machine with a separate demo screen: choose one of three family labels and fictional DEMO revisions, exercise install/update/remove/rollback, inject simulated failure, preserve previous state on failure, and export a local event log. The records are not actual release packages and there is no vehicle connection, SSH, system configuration, or real installation. Lifecycle assertions run in CI along with diagnostic assertions.

@@ -18,5 +18,9 @@ jobs:
         run: |
           swiftc NBTHealthCheck/AuditCore.swift Tests/AuditCoreChecks/main.swift -o /tmp/nbt-audit-checks
           /tmp/nbt-audit-checks
+      - name: Test virtual lab lifecycle
+        run: |
+          swiftc NBTHealthCheck/VirtualLabCore.swift Tests/VirtualLabChecks/main.swift -o /tmp/nbt-virtual-checks
+          /tmp/nbt-virtual-checks
       - name: Build unsigned iOS simulator app
         run: xcodebuild -project NBTHealthCheck.xcodeproj -target NBTHealthCheck -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build

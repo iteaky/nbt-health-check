@@ -31,6 +31,7 @@ struct NBTHealthCheckApp: App {
                 Dashboard().tabItem { Label("Диагностика", systemImage: "waveform.path.ecg") }
                 ReleaseCatalog().tabItem { Label("Версии", systemImage: "square.stack") }
                 IntegrityView().tabItem { Label("Файлы", systemImage: "checkmark.shield") }
+                VirtualLabView().tabItem { Label("Симулятор", systemImage: "testtube.2") }
             }
         }
     }
