@@ -29,6 +29,7 @@ struct NBTHealthCheckApp: App {
         WindowGroup {
             TabView {
                 Dashboard().tabItem { Label("Диагностика", systemImage: "waveform.path.ecg") }
+                ENETDiagnosticsView().tabItem { Label("ENET", systemImage: "cable.connector") }
                 ReleaseCatalog().tabItem { Label("Версии", systemImage: "square.stack") }
                 IntegrityView().tabItem { Label("Файлы", systemImage: "checkmark.shield") }
                 VirtualLabView().tabItem { Label("Симулятор", systemImage: "testtube.2") }
