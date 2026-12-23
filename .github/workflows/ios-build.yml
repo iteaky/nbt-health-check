@@ -22,5 +22,9 @@ jobs:
         run: |
           swiftc NBTHealthCheck/VirtualLabCore.swift Tests/VirtualLabChecks/main.swift -o /tmp/nbt-virtual-checks
           /tmp/nbt-virtual-checks
+      - name: Test ENET framing and read-only parsing
+        run: |
+          swiftc NBTHealthCheck/ENETCore.swift Tests/ENETCoreChecks/main.swift -o /tmp/nbt-enet-checks
+          /tmp/nbt-enet-checks
       - name: Build unsigned iOS simulator app
         run: xcodebuild -project NBTHealthCheck.xcodeproj -target NBTHealthCheck -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build

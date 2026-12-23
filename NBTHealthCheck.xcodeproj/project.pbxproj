@@ -13,6 +13,8 @@
 		A00000000000000000000022 /* VirtualLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000023 /* VirtualLabView.swift */; };
 		A00000000000000000000024 /* NBTInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000025 /* NBTInstaller.swift */; };
 		ED31AB3630DAC11100827E76 /* Citadel in Frameworks */ = {isa = PBXBuildFile; productRef = ED31AB3530DAC11100827E76 /* Citadel */; };
+		A00000000000000000000026 /* ENETCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000027 /* ENETCore.swift */; };
+		A00000000000000000000028 /* ENETDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000029 /* ENETDiagnosticsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +24,8 @@
 		A00000000000000000000021 /* VirtualLabCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualLabCore.swift; sourceTree = "<group>"; };
 		A00000000000000000000023 /* VirtualLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualLabView.swift; sourceTree = "<group>"; };
 		A00000000000000000000025 /* NBTInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NBTInstaller.swift; sourceTree = "<group>"; };
+		A00000000000000000000027 /* ENETCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ENETCore.swift; sourceTree = "<group>"; };
+		A00000000000000000000029 /* ENETDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ENETDiagnosticsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +56,8 @@
 				A00000000000000000000021 /* VirtualLabCore.swift */,
 				A00000000000000000000023 /* VirtualLabView.swift */,
 				A00000000000000000000025 /* NBTInstaller.swift */,
+				A00000000000000000000029 /* ENETDiagnosticsView.swift */,
+				A00000000000000000000027 /* ENETCore.swift */,
 			);
 			path = NBTHealthCheck;
 			sourceTree = "<group>";
@@ -133,6 +139,8 @@
 				A00000000000000000000020 /* VirtualLabCore.swift in Sources */,
 				A00000000000000000000022 /* VirtualLabView.swift in Sources */,
 				A00000000000000000000024 /* NBTInstaller.swift in Sources */,
+				A00000000000000000000028 /* ENETDiagnosticsView.swift in Sources */,
+				A00000000000000000000026 /* ENETCore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
